@@ -36,6 +36,13 @@
       "when": 1788089602201,
       "tag": "0004_lucky_red_hulk",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1796200168460,
+      "tag": "0005_classy_medusa",
+      "breakpoints": true
     }
   ]
 }

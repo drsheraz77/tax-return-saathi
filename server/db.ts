@@ -1,6 +1,6 @@
 import { and, eq, gte, lte, lt, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { aggregateVisitorDays, checklistDrafts, feedbackRetentionSchedules, feedbackSubmissions, InsertUser, taxpayerProfiles, users } from "../drizzle/schema";
+import { aggregateVisitorDays, checklistDrafts, feedbackRetentionSchedules, feedbackSubmissions, InsertUser, taxpayerProfiles, taxNewsFeedSettings, taxNewsItems, users } from "../drizzle/schema";
 import type { ChecklistDraftPayload, FeedbackInput, TaxpayerProfilePayload } from "./draftValidation";
 import { ENV } from './_core/env';
 
@@ -183,4 +183,33 @@ export async function getAggregateVisitorDays(fromDay: string, throughDay: strin
   return db.select({ day: aggregateVisitorDays.day, pageViews: aggregateVisitorDays.pageViews })
     .from(aggregateVisitorDays)
     .where(and(gte(aggregateVisitorDays.day, fromDay), lte(aggregateVisitorDays.day, throughDay)));
+}
+
+export async function getLatestTaxNews(limit = 8) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is unavailable");
+  return db.select().from(taxNewsItems).orderBy(sql`${taxNewsItems.publishedAt} desc`).limit(Math.min(Math.max(limit, 1), 20));
+}
+
+export async function getTaxNewsFeedSettingByTaskUid(taskUid: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is unavailable");
+  const rows = await db.select().from(taxNewsFeedSettings).where(eq(taxNewsFeedSettings.scheduleCronTaskUid, taskUid)).limit(1);
+  return rows[0];
+}
+
+export async function saveTaxNewsFeedSetting(taskUid: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is unavailable");
+  await db.insert(taxNewsFeedSettings).values({ scheduleCronTaskUid: taskUid });
+}
+
+export async function upsertTaxNewsItems(items: Array<typeof taxNewsItems.$inferInsert>) {
+  const db = await getDb();
+  if (!db || items.length === 0) return;
+  for (const item of items) {
+    await db.insert(taxNewsItems).values(item).onDuplicateKeyUpdate({
+      set: { title: item.title, titleUrdu: item.titleUrdu, summary: item.summary, summaryUrdu: item.summaryUrdu, publishedAt: item.publishedAt, fetchedAt: new Date() },
+    });
+  }
 }

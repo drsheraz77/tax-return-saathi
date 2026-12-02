@@ -3,6 +3,7 @@ import { evidenceReviewKey, getUnresolvedEvidenceItems, isUncertainEvidenceStatu
 import { generateBilingualWorksheetPdf } from "./worksheetPdf";
 import { useAnalysisModePreference } from "./analysisModelPreference.js";
 import AnalysisDashboard from "./AnalysisDashboard.jsx";
+import TaxNewsSection from "./TaxNewsSection.jsx";
 import "./dashboard.css";
 
 // ─────────────────────────────────────────────────────────────
@@ -60,7 +61,7 @@ const T = {
     langBtn: "اردو",
     disclaimer:
       "Education-only review — this AI cannot access or reproduce FBR checks, confirm figures, or predict notices. File your official return on IRIS (iris.fbr.gov.pk) and verify figures with a tax advisor.",
-    tabs: { check: "Analyze Your Tax Return", checklist: "Prepare from documents", guide: "Filing guide", mistakes: "Common errors", scenarios: "Examples", notice: "FBR notice guidance", shop: "For shopkeepers", calc: "Tax estimator", chat: "Ask a guide" },
+    tabs: { check: "Analyze Your Tax Return", news: "FBR & tax news", checklist: "Prepare from documents", guide: "Filing guide", mistakes: "Common errors", scenarios: "Examples", notice: "FBR notice guidance", shop: "For shopkeepers", calc: "Tax estimator", chat: "Ask a guide" },
     noticeHeroTitle: "Got a letter or notice from FBR? Don't panic.",
     noticeHeroSub: "Upload a photo of it, or type what it says. We'll explain it in simple words — what it means, what you must do, and by when. Free, private, and in your language.",
     noticeHeroCalm: "A notice is not a punishment. Most are routine and can be sorted out by replying on time. We'll walk you through it.",
@@ -530,7 +531,7 @@ const T = {
     langBtn: "English",
     disclaimer:
       "یہ صرف تعلیمی جانچ ہے — یہ اے آئی ایف بی آر کی جانچ تک رسائی نہیں رکھتا، اسے نقل نہیں کر سکتا، اعداد کی تصدیق یا نوٹس کی پیش گوئی نہیں کر سکتا۔ سرکاری ریٹرن IRIS (iris.fbr.gov.pk) پر جمع کریں اور اعداد کی ٹیکس مشیر سے تصدیق کروائیں۔",
-    tabs: { check: "اپنا ٹیکس ریٹرن جانچیں · Analyze Your Tax Return", checklist: "دستاویزات سے تیاری", guide: "فائلنگ رہنمائی", mistakes: "عام غلطیاں", scenarios: "مثالیں", notice: "ایف بی آر نوٹس رہنمائی", shop: "دکانداروں کے لیے", calc: "ٹیکس اندازہ", chat: "رہنمائی پوچھیں" },
+    tabs: { check: "اپنا ٹیکس ریٹرن جانچیں · Analyze Your Tax Return", news: "ایف بی آر اور ٹیکس نیوز", checklist: "دستاویزات سے تیاری", guide: "فائلنگ رہنمائی", mistakes: "عام غلطیاں", scenarios: "مثالیں", notice: "ایف بی آر نوٹس رہنمائی", shop: "دکانداروں کے لیے", calc: "ٹیکس اندازہ", chat: "رہنمائی پوچھیں" },
     noticeHeroTitle: "ایف بی آر سے خط یا نوٹس آیا ہے؟ گھبرائیں نہیں۔",
     noticeHeroSub: "اس کی تصویر اپ لوڈ کریں، یا جو لکھا ہے وہ ٹائپ کریں۔ ہم آسان الفاظ میں سمجھائیں گے — اس کا مطلب کیا ہے، آپ کو کیا کرنا ہے، اور کب تک۔ مفت، نجی، اور آپ کی زبان میں۔",
     noticeHeroCalm: "نوٹس کوئی سزا نہیں۔ زیادہ تر معمولی ہوتے ہیں اور وقت پر جواب دے کر حل ہو جاتے ہیں۔ ہم آپ کے ساتھ ہیں۔",
@@ -3339,6 +3340,7 @@ export default function TaxReturnSaathi({ initialTab = "check", dedicatedAnalysi
           <p className="text-xs mt-2" style={{ color: "#6B5A17" }}>{lang === "ur" ? "یہ آزاد تعلیمی جانچ ہے، ایف بی آر کی جانچ، حتمی ٹیکس فیصلہ یا فائلنگ نہیں۔" : "This is independent educational screening, not an FBR check, final tax decision, or filing service."}</p>
         </section>}
         {tab === "notice" && <NoticeExplainer t={t} lang={lang} />}
+        {tab === "news" && <TaxNewsSection lang={lang} />}
         {tab === "checklist" && <DocChecklist t={t} lang={lang} />}
         {tab === "shop" && <Shopkeeper t={t} lang={lang} />}
         {tab === "guide" && <Guide t={t} lang={lang} />}

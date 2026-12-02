@@ -88,8 +88,32 @@ export const aggregateVisitorDays = mysqlTable("aggregateVisitorDays", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, (table) => [uniqueIndex("aggregateVisitorDays_day_unique").on(table.day)]);
 
+/** Official-source tax-news archive. Content is bounded to validated government URLs. */
+export const taxNewsItems = mysqlTable("taxNewsItems", {
+  id: int("id").autoincrement().primaryKey(),
+  sourceLabel: varchar("sourceLabel", { length: 120 }).notNull(),
+  sourceUrl: varchar("sourceUrl", { length: 512 }).notNull(),
+  fingerprint: varchar("fingerprint", { length: 128 }).notNull().unique(),
+  title: varchar("title", { length: 500 }).notNull(),
+  titleUrdu: varchar("titleUrdu", { length: 500 }),
+  summary: text("summary").notNull(),
+  summaryUrdu: text("summaryUrdu"),
+  publishedAt: timestamp("publishedAt").notNull(),
+  fetchedAt: timestamp("fetchedAt").defaultNow().notNull(),
+});
+
+/** Project-owned cron identity used by the unattended official-news ingestion callback. */
+export const taxNewsFeedSettings = mysqlTable("taxNewsFeedSettings", {
+  id: int("id").autoincrement().primaryKey(),
+  scheduleCronTaskUid: varchar("scheduleCronTaskUid", { length: 65 }).notNull().unique(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
 export type ChecklistDraft = typeof checklistDrafts.$inferSelect;
 export type TaxpayerProfile = typeof taxpayerProfiles.$inferSelect;
 export type FeedbackSubmission = typeof feedbackSubmissions.$inferSelect;
 export type FeedbackRetentionSchedule = typeof feedbackRetentionSchedules.$inferSelect;
 export type AggregateVisitorDay = typeof aggregateVisitorDays.$inferSelect;
+export type TaxNewsItem = typeof taxNewsItems.$inferSelect;
+export type TaxNewsFeedSetting = typeof taxNewsFeedSettings.$inferSelect;
